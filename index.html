@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Véu — Leitura de Cartas com IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="stars" aria-hidden="true"></div>
+
+  <header class="hero">
+    <svg class="hero__ornament" viewBox="0 0 120 40" aria-hidden="true">
+      <path d="M10 20 Q 30 4, 60 20 T 110 20" stroke="currentColor" stroke-width="1" fill="none"/>
+      <circle cx="60" cy="20" r="3" fill="currentColor"/>
+    </svg>
+    <p class="hero__eyebrow">leitura de cartas guiada por inteligência artificial</p>
+    <h1 class="hero__title">Véu</h1>
+    <p class="hero__subtitle">Entre a pergunta e a resposta, um véu se abre.</p>
+  </header>
+
+  <main class="page">
+
+    <!-- ===================== FORMULÁRIO ===================== -->
+    <section class="panel" id="form-section" aria-labelledby="form-title">
+      <form id="reading-form" novalidate>
+
+        <div class="field-group">
+          <h2 id="form-title" class="panel__title">Dados da pessoa</h2>
+
+          <div class="field">
+            <label for="nome">Nome completo</label>
+            <input type="text" id="nome" name="nome" autocomplete="name" placeholder="Como a pessoa se chama">
+            <p class="field__error" data-error-for="nome"></p>
+          </div>
+
+          <div class="field">
+            <label for="nascimento">Data de nascimento</label>
+            <input type="date" id="nascimento" name="nascimento">
+            <p class="field__error" data-error-for="nascimento"></p>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <h2 class="panel__title">Tipo de baralho</h2>
+          <div class="deck-options" role="radiogroup" aria-label="Tipo de baralho">
+
+            <input type="radio" name="baralho" id="deck-cigano" value="cigano" class="deck-options__input">
+            <label for="deck-cigano" class="deck-card">
+              <span class="deck-card__name">Baralho Cigano</span>
+              <span class="deck-card__desc">36 cartas, símbolos do cotidiano</span>
+            </label>
+
+            <input type="radio" name="baralho" id="deck-tarot" value="tarot" class="deck-options__input">
+            <label for="deck-tarot" class="deck-card">
+              <span class="deck-card__name">Tarot</span>
+              <span class="deck-card__desc">Arcanos maiores e menores</span>
+            </label>
+
+            <input type="radio" name="baralho" id="deck-comum" value="comum" class="deck-options__input">
+            <label for="deck-comum" class="deck-card">
+              <span class="deck-card__name">Baralho comum</span>
+              <span class="deck-card__desc">Convertido para o Cigano</span>
+            </label>
+
+          </div>
+          <p class="field__error" data-error-for="baralho"></p>
+        </div>
+
+        <div class="field-group">
+          <h2 class="panel__title">A pergunta</h2>
+
+          <div class="field">
+            <label for="pergunta">O que você quer saber?</label>
+            <textarea id="pergunta" name="pergunta" rows="3" placeholder="Ex.: Quero saber se existe possibilidade de reconciliação com determinada pessoa."></textarea>
+            <p class="field__error" data-error-for="pergunta"></p>
+          </div>
+
+          <div class="field">
+            <label for="contexto">Contexto <span class="field__optional">(opcional, mas recomendado)</span></label>
+            <textarea id="contexto" name="contexto" rows="3" placeholder="Ex.: Estamos afastados há dois meses, mas ainda conversamos ocasionalmente."></textarea>
+          </div>
+        </div>
+
+        <div class="field-group" id="forbidden-warning" hidden>
+          <div class="warning-card">
+            <div class="warning-card__header">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="warning-card__icon">
+                <path d="M12 3 L22 20 H2 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <line x1="12" y1="9" x2="12" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="12" cy="17.2" r="0.9" fill="currentColor"/>
+              </svg>
+              <h2 class="panel__title">Cartas sem correspondência</h2>
+            </div>
+            <p class="warning-card__text">Atenção: algumas cartas do baralho comum não possuem tradução para o Baralho Cigano utilizado nesta leitura. Não coloque essas cartas na tiragem.</p>
+            <div id="forbidden-grid-container"></div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <h2 class="panel__title">Foto das cartas</h2>
+
+          <div class="upload" id="upload-zone">
+            <input type="file" id="upload-input" accept="image/*" hidden>
+
+            <div class="upload__empty" id="upload-empty">
+              <svg viewBox="0 0 48 48" aria-hidden="true" class="upload__icon">
+                <rect x="8" y="14" width="32" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="24" cy="26" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M17 14 L20 9 H28 L31 14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              <p>Envie uma foto da tiragem</p>
+              <div class="upload__actions">
+                <button type="button" class="btn btn--primary" id="btn-open-camera">Tirar foto</button>
+                <button type="button" class="btn btn--ghost" id="btn-choose-file">Escolher arquivo</button>
+              </div>
+              <p class="upload__hint">ou arraste a imagem até aqui</p>
+            </div>
+
+            <div class="upload__camera" id="upload-camera" hidden>
+              <div class="upload__camera-live" id="camera-live">
+                <video id="camera-video" autoplay playsinline muted></video>
+                <button type="button" class="btn btn--primary upload__capture-btn" id="btn-capture-photo">Capturar foto</button>
+              </div>
+              <div class="upload__camera-captured" id="camera-captured" hidden>
+                <img id="camera-captured-image" alt="Foto capturada pela câmera">
+                <div class="upload__camera-actions">
+                  <button type="button" class="btn btn--ghost" id="btn-retake-photo">Tirar novamente</button>
+                  <button type="button" class="btn btn--primary" id="btn-confirm-photo">Confirmar foto</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn--text" id="btn-cancel-camera">Cancelar</button>
+              <canvas id="camera-canvas" hidden></canvas>
+            </div>
+            <p class="upload__camera-error" id="camera-error" role="alert"></p>
+
+            <div class="upload__preview" id="upload-preview" hidden>
+              <img id="preview-image" alt="Pré-visualização das cartas enviadas">
+              <div class="upload__preview-actions">
+                <button type="button" class="btn btn--ghost" id="btn-replace-file">Escolher outra imagem</button>
+                <button type="button" class="btn btn--text" id="btn-remove-file">Remover</button>
+              </div>
+            </div>
+          </div>
+          <p class="field__error" data-error-for="foto"></p>
+        </div>
+
+        <div class="form-submit">
+          <p class="form-submit__error" id="form-general-error" role="alert"></p>
+          <button type="submit" class="btn btn--primary" id="btn-submit">Interpretar leitura</button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ===================== LOADING ===================== -->
+    <section class="panel panel--loading" id="loading-section" hidden aria-live="polite">
+      <svg class="loading__moon" viewBox="0 0 60 60" aria-hidden="true">
+        <circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" stroke-width="1"/>
+        <path d="M30 8 A22 22 0 1 0 30 52 A17 17 0 1 1 30 8 Z" fill="currentColor"/>
+      </svg>
+      <p class="loading__text" id="loading-text">Analisando suas cartas...</p>
+    </section>
+
+    <!-- ===================== RESULTADO ===================== -->
+    <section class="panel panel--result" id="result-section" hidden aria-labelledby="result-title">
+
+      <div class="result__block">
+        <h2 id="result-title" class="panel__title">Dados da leitura</h2>
+        <dl class="result__meta">
+          <div><dt>Nome</dt><dd id="res-nome"></dd></div>
+          <div><dt>Data de nascimento</dt><dd id="res-nascimento"></dd></div>
+          <div><dt>Tipo de baralho</dt><dd id="res-baralho"></dd></div>
+          <div><dt>Pergunta</dt><dd id="res-pergunta"></dd></div>
+        </dl>
+      </div>
+
+      <div class="result__block">
+        <h2 class="panel__title">Cartas identificadas</h2>
+        <div class="cards-grid" id="cards-grid"></div>
+      </div>
+
+      <div class="result__block">
+        <h2 class="panel__title">Interpretação</h2>
+        <div class="prose" id="res-interpretacao"></div>
+      </div>
+
+      <div class="result__block">
+        <h2 class="panel__title">Síntese da leitura</h2>
+        <div class="prose prose--highlight" id="res-sintese"></div>
+      </div>
+
+      <div class="result__block">
+        <h2 class="panel__title">Conselho</h2>
+        <div class="prose" id="res-conselho"></div>
+      </div>
+
+      <div class="form-submit">
+        <button type="button" class="btn btn--ghost" id="btn-new-reading">Fazer nova leitura</button>
+      </div>
+
+    </section>
+
+    <!-- ===================== ERRO GERAL (falha de API, etc.) ===================== -->
+    <section class="panel panel--error" id="error-section" hidden aria-labelledby="error-title">
+      <h2 id="error-title" class="panel__title">Não foi possível concluir a leitura</h2>
+      <p id="error-message" class="prose"></p>
+      <div class="error-card-visual" id="error-card-visual" hidden></div>
+      <div class="form-submit">
+        <button type="button" class="btn btn--ghost" id="btn-error-retry">Tentar novamente</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    <p>Protótipo experimental. As interpretações são geradas por IA e têm caráter reflexivo.</p>
+  </footer>
+
+<script src="script.js"></script>
+</body>
+</html>
